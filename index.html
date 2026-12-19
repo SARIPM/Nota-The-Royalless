@@ -164,16 +164,8 @@
       vertical-align: middle;
     }
 
-    /* Combobox pull-up / pull-down */
-    .combo-wrap {
-      position: relative;
-    }
-
-    .combo-input-row {
-      display: flex;
-      gap: 3px;
-      align-items: center;
-    }
+    .combo-wrap { position: relative; }
+    .combo-input-row { display: flex; gap: 3px; align-items: center; }
 
     .combo-toggle {
       padding: 7px 8px;
@@ -196,7 +188,7 @@
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
-      max-height: 230px;
+      max-height: 240px;
       overflow-y: auto;
       display: none;
       min-width: 260px;
@@ -218,11 +210,7 @@
     .combo-item:last-child { border-bottom: none; }
     .combo-item:hover { background: var(--accent-soft); }
 
-    .combo-meta {
-      font-size: 10.5px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
+    .combo-meta { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
 
     .btn {
       display: inline-flex;
@@ -258,12 +246,7 @@
     }
     .discount-box.show { display: block; }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
     .status-toast {
       margin-top: 10px;
@@ -378,11 +361,10 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- PANEL KIRI -->
     <section class="panel">
       <div class="panel-title">
         <span>The Royalless — Kasir &amp; Database</span>
-        <span class="badge">1/2 A4 + JSON Backup</span>
+        <span class="badge">Final Offline • 1/2 A4</span>
       </div>
 
       <div class="tabs">
@@ -454,18 +436,18 @@
             <div class="grid-3">
               <div>
                 <label for="diskonTipe">Tipe Diskon</label>
-                <select id="diskonTipe" onchange="renderNota()">
+                <select id="diskonTipe" onchange="renderNota(); saveDraft();">
                   <option value="percent">Persen (%)</option>
                   <option value="nominal">Nominal (Rp)</option>
                 </select>
               </div>
               <div>
                 <label for="diskonNilai">Nilai Diskon</label>
-                <input id="diskonNilai" type="number" min="0" step="any" value="0" oninput="renderNota()" />
+                <input id="diskonNilai" type="number" min="0" step="any" value="0" oninput="renderNota(); saveDraft();" />
               </div>
               <div>
                 <label for="diskonKet">Catatan Diskon</label>
-                <input id="diskonKet" type="text" placeholder="Mis. Promo Member" oninput="renderNota()" />
+                <input id="diskonKet" type="text" placeholder="Mis. Promo Member" oninput="renderNota(); saveDraft();" />
               </div>
             </div>
           </div>
@@ -474,11 +456,11 @@
         <div class="grid-2 section-gap">
           <div>
             <label for="bayarNominal">Jumlah Dibayar (Rp)</label>
-            <input id="bayarNominal" type="number" min="0" step="500" value="0" oninput="renderNota()" />
+            <input id="bayarNominal" type="number" min="0" step="500" value="0" oninput="renderNota(); saveDraft();" />
           </div>
           <div>
             <label for="catatanNota">Catatan / Garansi</label>
-            <input id="catatanNota" type="text" value="Garansi servis 7 hari (tidak termasuk human error)." oninput="renderNota()" />
+            <input id="catatanNota" type="text" value="Garansi servis 7 hari (tidak termasuk human error)." oninput="renderNota(); saveDraft();" />
           </div>
         </div>
 
@@ -489,7 +471,7 @@
         </div>
       </div>
 
-      <!-- TAB 2: DATABASE BARANG & JASA -->
+      <!-- TAB 2: DATABASE -->
       <div class="tab-pane" id="dbTab">
         <div class="grid-db">
           <div>
@@ -548,7 +530,7 @@
       <!-- TAB 3: BACKUP & RESTORE JSON -->
       <div class="tab-pane" id="backupTab">
         <p style="font-size:13px; color:var(--muted); margin-top:0;">
-          Simpan cadangan <strong>database barang/jasa</strong>, <strong>draft nota aktif</strong>, dan <strong>pengaturan diskon</strong> ke file JSON. Saat restore, Anda bisa memilih menimpa atau menggabungkan data katalog.
+          Simpan cadangan <strong>database barang/jasa</strong>, <strong>draft nota aktif</strong>, dan <strong>pengaturan diskon</strong> ke file JSON.
         </p>
 
         <div class="toolbar">
@@ -661,24 +643,63 @@
     </section>
   </div>
 
-  <!-- Floating pull-up / pull-down menu -->
   <div class="combo-menu" id="comboMenu"></div>
 
   <script>
     const STORAGE_DB_KEY = "royalless_catalog_db_v1";
     const STORAGE_DRAFT_KEY = "royalless_nota_draft_v1";
 
+    function cloneJson(value, fallback) {
+      try {
+        return JSON.parse(JSON.stringify(value));
+      } catch (_) {
+        return fallback;
+      }
+    }
+
     const DEFAULT_CATALOG = [
+      // ATK (Barang)
       { id: "atk-1", jenis: "Barang", nama: "Kertas HVS A4 75gr (1 Rim)", satuan: "Rim", harga: 52000 },
       { id: "atk-2", jenis: "Barang", nama: "Kertas HVS F4 75gr (1 Rim)", satuan: "Rim", harga: 56000 },
-      { id: "atk-3", jenis: "Barang", nama: "Pulpen Standar AE7 (Box 12)", satuan: "Box", harga: 24000 },
-      { id: "atk-4", jenis: "Barang", nama: "Tinta Epson 003 Black Original", satuan: "Botol", harga: 85000 },
-      { id: "atk-5", jenis: "Barang", nama: "Map Snelhecter Plastik", satuan: "Pcs", harga: 3500 },
+      { id: "atk-3", jenis: "Barang", nama: "Kertas HVS A4 80gr (1 Rim)", satuan: "Rim", harga: 58000 },
+      { id: "atk-4", jenis: "Barang", nama: "Kertas Foto Glossy A4 (Pack 20)", satuan: "Pack", harga: 25000 },
+      { id: "atk-5", jenis: "Barang", nama: "Pulpen Standar AE7 (Box 12)", satuan: "Box", harga: 24000 },
+      { id: "atk-6", jenis: "Barang", nama: "Pensil 2B Kayu", satuan: "Pcs", harga: 3000 },
+      { id: "atk-7", jenis: "Barang", nama: "Spidol Whiteboard / Permanen", satuan: "Pcs", harga: 9000 },
+      { id: "atk-8", jenis: "Barang", nama: "Correction Tape / Tip-Ex Kertas", satuan: "Pcs", harga: 8000 },
+      { id: "atk-9", jenis: "Barang", nama: "Buku Tulis Sidu 38 Lembar", satuan: "Pcs", harga: 5000 },
+      { id: "atk-10", jenis: "Barang", nama: "Map Snelhecter Plastik", satuan: "Pcs", harga: 3500 },
+      { id: "atk-11", jenis: "Barang", nama: "Amplop Putih Panjang (Box 100)", satuan: "Box", harga: 22000 },
+      { id: "atk-12", jenis: "Barang", nama: "Lakban Bening / Coklat 2 Inch", satuan: "Roll", harga: 15000 },
+      { id: "atk-13", jenis: "Barang", nama: "Isolasi Kecil Bening", satuan: "Roll", harga: 4000 },
+      { id: "atk-14", jenis: "Barang", nama: "Stapler Kecil + Isi Staples", satuan: "Set", harga: 18000 },
+      { id: "atk-15", jenis: "Barang", nama: "Lem Kertas Stick / Cair", satuan: "Pcs", harga: 6000 },
+      { id: "atk-16", jenis: "Barang", nama: "Tinta Epson 003 Black Original", satuan: "Botol", harga: 85000 },
+      { id: "atk-17", jenis: "Barang", nama: "Tinta Epson 003 C/M/Y Original", satuan: "Botol", harga: 80000 },
+      { id: "atk-18", jenis: "Barang", nama: "Tinta Canon GI-790 Black", satuan: "Botol", harga: 78000 },
+      { id: "atk-19", jenis: "Barang", nama: "Kabel USB Printer 1.5m", satuan: "Pcs", harga: 22000 },
+      { id: "atk-20", jenis: "Barang", nama: "Kabel Power PC / Monitor", satuan: "Pcs", harga: 25000 },
+      { id: "atk-21", jenis: "Barang", nama: "Mouse Kabel USB Standar", satuan: "Pcs", harga: 45000 },
+      { id: "atk-22", jenis: "Barang", nama: "Keyboard USB Standar", satuan: "Pcs", harga: 75000 },
+      { id: "atk-23", jenis: "Barang", nama: "Flashdisk 32GB USB 3.0", satuan: "Pcs", harga: 75000 },
+      { id: "atk-24", jenis: "Barang", nama: "Thermal Paste CPU/GPU (Tube)", satuan: "Pcs", harga: 35000 },
+
+      // Jasa Maintenance Printer, Laptop & PC
       { id: "svc-1", jenis: "Jasa", nama: "Cleaning & Head Alignment Printer", satuan: "Paket", harga: 65000 },
       { id: "svc-2", jenis: "Jasa", nama: "Reset Waste Ink Pad Printer", satuan: "Unit", harga: 75000 },
-      { id: "svc-3", jenis: "Jasa", nama: "Install Ulang Windows + Driver Standar", satuan: "Unit", harga: 100000 },
-      { id: "svc-4", jenis: "Jasa", nama: "Service & Ganti Thermal Paste Laptop/PC", satuan: "Unit", harga: 85000 },
-      { id: "svc-5", jenis: "Jasa", nama: "Diagnosa Kerusakan Hardware", satuan: "Unit", harga: 35000 }
+      { id: "svc-3", jenis: "Jasa", nama: "Kuras Pembuangan & Cek Selang Tinta", satuan: "Unit", harga: 55000 },
+      { id: "svc-4", jenis: "Jasa", nama: "Ganti Roller / Paper Feed Printer", satuan: "Unit", harga: 85000 },
+      { id: "svc-5", jenis: "Jasa", nama: "Service Printhead / Nozle Buntu", satuan: "Unit", harga: 110000 },
+      { id: "svc-6", jenis: "Jasa", nama: "Install Ulang Windows + Driver Standar", satuan: "Unit", harga: 100000 },
+      { id: "svc-7", jenis: "Jasa", nama: "Install Office & Aplikasi Pendukung", satuan: "Unit", harga: 50000 },
+      { id: "svc-8", jenis: "Jasa", nama: "Service & Ganti Thermal Paste Laptop/PC", satuan: "Unit", harga: 85000 },
+      { id: "svc-9", jenis: "Jasa", nama: "Bersihkan Kipas / Heatsink & Debu PC", satuan: "Unit", harga: 60000 },
+      { id: "svc-10", jenis: "Jasa", nama: "Upgrade SSD / RAM + Clone OS", satuan: "Unit", harga: 120000 },
+      { id: "svc-11", jenis: "Jasa", nama: "Ganti Keyboard / Baterai / Engsel Laptop", satuan: "Unit", harga: 90000 },
+      { id: "svc-12", jenis: "Jasa", nama: "Ganti LCD / Panel Laptop (Jasa)", satuan: "Unit", harga: 110000 },
+      { id: "svc-13", jenis: "Jasa", nama: "Rakit PC Desktop & Cable Management", satuan: "Unit", harga: 150000 },
+      { id: "svc-14", jenis: "Jasa", nama: "Backup & Recovery Data Ringan", satuan: "Paket", harga: 75000 },
+      { id: "svc-15", jenis: "Jasa", nama: "Diagnosa Kerusakan Hardware", satuan: "Unit", harga: 35000 }
     ];
 
     let catalog = [];
@@ -694,23 +715,35 @@
       toast._t = setTimeout(() => { el.textContent = ""; }, 3500);
     }
 
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+
+    function safeStorageRemove(key) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+
     function loadCatalog() {
-      try {
-        const raw = localStorage.getItem(STORAGE_DB_KEY);
-        if (raw) {
+      const raw = safeStorageGet(STORAGE_DB_KEY);
+      if (raw) {
+        try {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length) {
             catalog = parsed;
             return;
           }
-        }
-      } catch (_) {}
-      catalog = structuredClone(DEFAULT_CATALOG);
+        } catch (_) {}
+      }
+      catalog = cloneJson(DEFAULT_CATALOG, []);
       saveCatalog();
     }
 
     function saveCatalog() {
-      localStorage.setItem(STORAGE_DB_KEY, JSON.stringify(catalog));
+      safeStorageSet(STORAGE_DB_KEY, JSON.stringify(catalog));
     }
 
     function switchTab(tabId, btn) {
@@ -732,7 +765,7 @@
         addRow("Jasa", "Cleaning & Head Alignment Printer", 1, "Paket", 65000);
       }
 
-      ["noNota", "tglNota", "statusBayar", "namaPelanggan", "noHp", "bayarNominal", "catatanNota"].forEach((id) => {
+      ["noNota", "tglNota", "statusBayar", "namaPelanggan", "noHp"].forEach((id) => {
         const el = document.getElementById(id);
         el.addEventListener("input", () => { renderNota(); saveDraft(); });
         el.addEventListener("change", () => { renderNota(); saveDraft(); });
@@ -743,9 +776,7 @@
 
       document.addEventListener("click", (e) => {
         const menu = document.getElementById("comboMenu");
-        if (!menu.contains(e.target) && !e.target.closest(".combo-wrap")) {
-          closeCombo();
-        }
+        if (!menu.contains(e.target) && !e.target.closest(".combo-wrap")) closeCombo();
       });
       window.addEventListener("scroll", closeCombo, true);
       window.addEventListener("resize", closeCombo);
@@ -812,7 +843,7 @@
       });
 
       const fallback = matches.length ? matches : catalog.filter((item) => !q || item.nama.toLowerCase().includes(q));
-      const list = fallback.slice(0, 25);
+      const list = fallback.slice(0, 30);
 
       const menu = document.getElementById("comboMenu");
       if (!list.length) {
@@ -848,7 +879,7 @@
       menu.style.width = Math.max(rect.width + 64, 280) + "px";
       menu.style.left = Math.min(rect.left, window.innerWidth - 300) + "px";
 
-      const menuHeight = Math.min(230, list.length * 46 + 12);
+      const menuHeight = Math.min(240, list.length * 46 + 12);
       const spaceBelow = window.innerHeight - rect.bottom;
       const openUp = direction === "up" || (direction === "auto" && spaceBelow < menuHeight + 12 && rect.top > menuHeight + 12);
 
@@ -869,7 +900,6 @@
       activeComboRow = null;
     }
 
-    /* ==================== DATABASE CRUD ==================== */
     function saveDbItem() {
       const jenis = document.getElementById("dbJenis").value;
       const nama = document.getElementById("dbNama").value.trim();
@@ -937,11 +967,10 @@
       `).join("") || `<tr><td colspan="5" style="text-align:center; color:#64748b;">Belum ada data.</td></tr>`;
     }
 
-    /* ==================== BACKUP & RESTORE JSON ==================== */
     function downloadJsonBackup() {
       const payload = {
         app: "The Royalless Nota & Catalog",
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         catalog,
         draft: collectDraft()
@@ -1010,13 +1039,12 @@
     }
 
     function restoreDefaultCatalog() {
-      catalog = structuredClone(DEFAULT_CATALOG);
+      catalog = cloneJson(DEFAULT_CATALOG, []);
       saveCatalog();
       renderDbTable();
-      toast("Katalog bawaan ATK & Maintenance dipulihkan.");
+      toast("Katalog bawaan ATK & Maintenance (39 item) dipulihkan.");
     }
 
-    /* ==================== DRAFT & NOTA ==================== */
     function toggleDiskon() {
       const box = document.getElementById("discountBox");
       const btn = document.getElementById("btnToggleDiskon");
@@ -1080,13 +1108,13 @@
     }
 
     function saveDraft() {
-      localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(collectDraft()));
+      safeStorageSet(STORAGE_DRAFT_KEY, JSON.stringify(collectDraft()));
     }
 
     function loadDraft() {
+      const raw = safeStorageGet(STORAGE_DRAFT_KEY);
+      if (!raw) return false;
       try {
-        const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
-        if (!raw) return false;
         applyDraft(JSON.parse(raw));
         return true;
       } catch (_) {
@@ -1212,7 +1240,7 @@
     }
 
     function resetForm() {
-      localStorage.removeItem(STORAGE_DRAFT_KEY);
+      safeStorageRemove(STORAGE_DRAFT_KEY);
       document.getElementById("namaPelanggan").value = "";
       document.getElementById("noHp").value = "";
       document.getElementById("bayarNominal").value = 0;
