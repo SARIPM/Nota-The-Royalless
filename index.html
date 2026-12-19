@@ -975,4 +975,266 @@
           const mode = document.getElementById("restoreMode").value;
           const sanitized = incomingCatalog.map((item, idx) => ({
             id: String(item.id || `rest-${Date.now()}-${idx}`),
-            jenis: item.jenis === "Jasa" ? "J
+            jenis: item.jenis === "Jasa" ? "Jasa" : "Barang",
+            nama: String(item.nama || "").trim(),
+            satuan: String(item.satuan || "Pcs").trim() || "Pcs",
+            harga: Math.max(0, Number(item.harga) || 0)
+          })).filter((i) => i.nama);
+
+          if (mode === "replace") {
+            catalog = sanitized;
+          } else {
+            sanitized.forEach((item) => {
+              const i = catalog.findIndex((c) => c.nama.toLowerCase() === item.nama.toLowerCase() && c.jenis === item.jenis);
+              if (i >= 0) catalog[i] = { ...catalog[i], satuan: item.satuan, harga: item.harga };
+              else catalog.push(item);
+            });
+          }
+
+          saveCatalog();
+          renderDbTable();
+
+          if (data.draft) {
+            applyDraft(data.draft);
+            saveDraft();
+          }
+
+          toast(`Restore JSON berhasil (${sanitized.length} item katalog).`);
+        } catch (_) {
+          toast("Gagal membaca file JSON (pastikan file valid).");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function restoreDefaultCatalog() {
+      catalog = structuredClone(DEFAULT_CATALOG);
+      saveCatalog();
+      renderDbTable();
+      toast("Katalog bawaan ATK & Maintenance dipulihkan.");
+    }
+
+    /* ==================== DRAFT & NOTA ==================== */
+    function toggleDiskon() {
+      const box = document.getElementById("discountBox");
+      const btn = document.getElementById("btnToggleDiskon");
+      const isOpen = box.classList.toggle("show");
+      btn.classList.toggle("active", isOpen);
+      if (!isOpen) document.getElementById("diskonNilai").value = 0;
+      renderNota();
+      saveDraft();
+    }
+
+    function getRowsData() {
+      return [...document.querySelectorAll("#entryBody tr")].map((tr) => {
+        const jenis = tr.querySelector(".row-jenis").value;
+        const nama = tr.querySelector(".row-nama").value.trim() || "-";
+        const qty = Math.max(1, Number(tr.querySelector(".row-qty").value) || 1);
+        const satuan = tr.querySelector(".row-satuan").value.trim() || "Pcs";
+        const harga = Math.max(0, Number(tr.querySelector(".row-harga").value) || 0);
+        return { jenis, nama, qty, satuan, harga, subtotal: qty * harga };
+      });
+    }
+
+    function collectDraft() {
+      return {
+        noNota: document.getElementById("noNota").value,
+        tglNota: document.getElementById("tglNota").value,
+        statusBayar: document.getElementById("statusBayar").value,
+        namaPelanggan: document.getElementById("namaPelanggan").value,
+        noHp: document.getElementById("noHp").value,
+        bayarNominal: document.getElementById("bayarNominal").value,
+        catatanNota: document.getElementById("catatanNota").value,
+        diskonOpen: document.getElementById("discountBox").classList.contains("show"),
+        diskonTipe: document.getElementById("diskonTipe").value,
+        diskonNilai: document.getElementById("diskonNilai").value,
+        diskonKet: document.getElementById("diskonKet").value,
+        rows: getRowsData()
+      };
+    }
+
+    function applyDraft(d) {
+      document.getElementById("noNota").value = d.noNota || "RYL-2026-001";
+      if (d.tglNota) document.getElementById("tglNota").value = d.tglNota;
+      document.getElementById("statusBayar").value = d.statusBayar || "LUNAS";
+      document.getElementById("namaPelanggan").value = d.namaPelanggan || "";
+      document.getElementById("noHp").value = d.noHp || "";
+      document.getElementById("bayarNominal").value = d.bayarNominal ?? 0;
+      document.getElementById("catatanNota").value = d.catatanNota || "Garansi servis 7 hari (tidak termasuk human error).";
+      document.getElementById("diskonTipe").value = d.diskonTipe || "percent";
+      document.getElementById("diskonNilai").value = d.diskonNilai ?? 0;
+      document.getElementById("diskonKet").value = d.diskonKet || "";
+
+      const box = document.getElementById("discountBox");
+      const btn = document.getElementById("btnToggleDiskon");
+      box.classList.toggle("show", Boolean(d.diskonOpen));
+      btn.classList.toggle("active", Boolean(d.diskonOpen));
+
+      const tbody = document.getElementById("entryBody");
+      tbody.innerHTML = "";
+      const rows = Array.isArray(d.rows) && d.rows.length ? d.rows : [{ jenis: "Barang", nama: "", qty: 1, satuan: "Pcs", harga: 0 }];
+      rows.forEach((r) => addRow(r.jenis, r.nama, r.qty, r.satuan, r.harga));
+      renderNota();
+    }
+
+    function saveDraft() {
+      localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(collectDraft()));
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
+        if (!raw) return false;
+        applyDraft(JSON.parse(raw));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function renderNota() {
+      const noNota = document.getElementById("noNota").value.trim() || "-";
+      const tglVal = document.getElementById("tglNota").value;
+      const tglFmt = tglVal ? new Date(tglVal + "T00:00:00").toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-";
+      const status = document.getElementById("statusBayar").value;
+      const pelanggan = document.getElementById("namaPelanggan").value.trim() || "-";
+      const hp = document.getElementById("noHp").value.trim() || "-";
+      const catatan = document.getElementById("catatanNota").value.trim();
+
+      document.getElementById("prevNo").textContent = noNota;
+      document.getElementById("prevTgl").textContent = tglFmt;
+      document.getElementById("prevStatus").textContent = status;
+      document.getElementById("prevPelanggan").textContent = pelanggan;
+      document.getElementById("prevHp").textContent = hp;
+      document.getElementById("prevCatatan").textContent = catatan;
+
+      const rows = getRowsData();
+      document.getElementById("prevBody").innerHTML = rows.map((r, i) => `
+        <tr>
+          <td class="center">${i + 1}</td>
+          <td><span class="tag-jenis ${r.jenis === "Jasa" ? "tag-jasa" : "tag-barang"}">${r.jenis}</span></td>
+          <td>${escapeHtml(r.nama)}</td>
+          <td class="center">${r.qty} ${escapeHtml(r.satuan)}</td>
+          <td class="num">${fmtRp(r.harga)}</td>
+          <td class="num">${fmtRp(r.subtotal)}</td>
+        </tr>
+      `).join("");
+
+      const subtotal = rows.reduce((acc, r) => acc + r.subtotal, 0);
+      const diskonOpen = document.getElementById("discountBox").classList.contains("show");
+      const diskonTipe = document.getElementById("diskonTipe").value;
+      const diskonNilai = Math.max(0, Number(document.getElementById("diskonNilai").value) || 0);
+      const diskonKet = document.getElementById("diskonKet").value.trim();
+
+      let potongan = 0;
+      let labelDiskon = "Diskon";
+      if (diskonOpen && diskonNilai > 0) {
+        if (diskonTipe === "percent") {
+          const pct = Math.min(100, diskonNilai);
+          potongan = (subtotal * pct) / 100;
+          labelDiskon = `Diskon (${pct}%)`;
+        } else {
+          potongan = Math.min(subtotal, diskonNilai);
+          labelDiskon = "Diskon";
+        }
+        if (diskonKet) labelDiskon += ` - ${diskonKet}`;
+      }
+
+      const totalAkhir = Math.max(0, subtotal - potongan);
+      const bayar = Math.max(0, Number(document.getElementById("bayarNominal").value) || 0);
+      const selisih = bayar - totalAkhir;
+
+      document.getElementById("prevSubtotal").textContent = fmtRp(subtotal);
+      const diskonRow = document.getElementById("prevDiskonRow");
+      if (potongan > 0) {
+        diskonRow.style.display = "";
+        document.getElementById("prevDiskonLabel").textContent = labelDiskon;
+        document.getElementById("prevDiskonVal").textContent = "- " + fmtRp(potongan);
+      } else {
+        diskonRow.style.display = "none";
+      }
+
+      document.getElementById("prevTotal").textContent = fmtRp(totalAkhir);
+      document.getElementById("prevBayar").textContent = fmtRp(bayar);
+      document.getElementById("prevKembaliLabel").textContent = selisih >= 0 ? "Kembalian" : "Sisa Tagihan";
+      document.getElementById("prevKembali").textContent = fmtRp(Math.abs(selisih));
+    }
+
+    function exportToWord() {
+      const noNota = document.getElementById("noNota").value.trim() || "NOTA";
+      const sheetHtml = document.getElementById("notaSheet").innerHTML;
+      const wordDoc = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>${escapeHtml(noNota)}</title>
+          <style>
+            @page { size: 210mm 148.5mm; mso-page-orientation: landscape; margin: 6mm 8mm; }
+            body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9pt; color: #0f172a; margin: 0; }
+            .nota-header { display: flex; justify-content: space-between; border-bottom: 2px solid #0f766e; padding-bottom: 5px; }
+            .brand-name { font-size: 14pt; font-weight: bold; color: #0f766e; margin: 0; }
+            .brand-sub { font-size: 8.5pt; font-weight: bold; color: #334155; }
+            .brand-addr { font-size: 8pt; color: #475569; margin: 0; }
+            .nota-meta { text-align: right; font-size: 8pt; }
+            .customer-strip { display: flex; justify-content: space-between; font-size: 8.5pt; padding: 5px 0; border-bottom: 1px dashed #94a3b8; }
+            table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 8.5pt; }
+            th { background: #0f766e; color: #fff; padding: 4px 6px; text-align: left; }
+            td { padding: 4px 6px; border-bottom: 1px solid #cbd5e1; }
+            .num { text-align: right; }
+            .center { text-align: center; }
+            .tag-jenis { font-weight: bold; font-size: 7.5pt; }
+            .nota-bottom { display: flex; justify-content: space-between; margin-top: 10px; gap: 14px; }
+            .nota-notes { width: 58%; font-size: 8pt; color: #475569; }
+            .sign-row { display: flex; justify-content: space-between; margin-top: 14px; text-align: center; }
+            .sign-space { height: 34px; }
+            .summary-table { width: 40%; font-size: 8.5pt; }
+            .summary-table td { border: none; padding: 2px 4px; }
+            .summary-table .val { text-align: right; font-weight: bold; }
+            .total-row td { border-top: 1.5px solid #0f172a; font-weight: bold; color: #0f766e; }
+          </style>
+        </head>
+        <body>${sheetHtml}</body>
+        </html>
+      `;
+      const blob = new Blob(["\ufeff", wordDoc], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Nota_${noNota.replace(/[^a-zA-Z0-9_-]/g, "_")}_HalfA4.doc`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetForm() {
+      localStorage.removeItem(STORAGE_DRAFT_KEY);
+      document.getElementById("namaPelanggan").value = "";
+      document.getElementById("noHp").value = "";
+      document.getElementById("bayarNominal").value = 0;
+      document.getElementById("diskonNilai").value = 0;
+      document.getElementById("diskonKet").value = "";
+      document.getElementById("discountBox").classList.remove("show");
+      document.getElementById("btnToggleDiskon").classList.remove("active");
+      document.getElementById("entryBody").innerHTML = "";
+      addRow("Barang", "", 1, "Pcs", 0);
+      renderNota();
+      toast("Draft nota direset.");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, "&quot;");
+    }
+
+    init();
+  </script>
+</body>
+</html>
