@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nota Digital — The Royalless</title>
+  <title>Nota Digital & Database — The Royalless</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -29,15 +29,15 @@
     }
 
     .app-shell {
-      max-width: 1200px;
+      max-width: 1280px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: 1.08fr 0.92fr;
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 980px) {
+    @media (max-width: 1020px) {
       .app-shell { grid-template-columns: 1fr; }
     }
 
@@ -53,10 +53,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.01em;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -69,16 +71,41 @@
       border: 1px solid #99f6e4;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 12px;
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .grid-db { display: grid; grid-template-columns: 110px 1.6fr 78px 115px auto; gap: 8px; align-items: end; }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-db { grid-template-columns: 1fr; }
     }
 
     label {
@@ -89,18 +116,18 @@
       margin-bottom: 5px;
     }
 
-    input, select, textarea {
+    input, select {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--ink);
       background: #fff;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
 
-    input:focus, select:focus, textarea:focus {
+    input:focus, select:focus {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
@@ -112,13 +139,13 @@
       overflow-x: auto;
       border: 1px solid var(--border);
       border-radius: 12px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     table.entry-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12.5px;
+      font-size: 12px;
     }
 
     table.entry-table th {
@@ -126,15 +153,75 @@
       color: var(--muted);
       font-weight: 700;
       text-align: left;
-      padding: 9px 8px;
+      padding: 8px 6px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
 
     table.entry-table td {
-      padding: 7px 6px;
+      padding: 6px 5px;
       border-bottom: 1px solid #f1f5f9;
       vertical-align: middle;
+    }
+
+    /* Combobox pull-up / pull-down */
+    .combo-wrap {
+      position: relative;
+    }
+
+    .combo-input-row {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .combo-toggle {
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .combo-toggle:hover { background: #e2e8f0; }
+
+    .combo-menu {
+      position: fixed;
+      z-index: 9999;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
+      max-height: 230px;
+      overflow-y: auto;
+      display: none;
+      min-width: 260px;
+    }
+
+    .combo-menu.open { display: block; }
+
+    .combo-item {
+      padding: 7px 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .combo-item:last-child { border-bottom: none; }
+    .combo-item:hover { background: var(--accent-soft); }
+
+    .combo-meta {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     .btn {
@@ -144,48 +231,27 @@
       gap: 6px;
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
+      padding: 8px 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s;
+      transition: transform 0.08s ease, background 0.15s ease;
     }
 
     .btn:active { transform: scale(0.97); }
-
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-dark); }
-
-    .btn-secondary {
-      background: #f1f5f9;
-      color: var(--ink);
-      border: 1px solid var(--border);
-    }
+    .btn-secondary { background: #f1f5f9; color: var(--ink); border: 1px solid var(--border); }
     .btn-secondary:hover { background: #e2e8f0; }
-
-    .btn-discount {
-      background: #fffbeb;
-      color: #b45309;
-      border: 1px solid #fcd34d;
-    }
-    .btn-discount.active {
-      background: var(--amber);
-      color: #fff;
-      border-color: var(--amber);
-    }
-
-    .btn-danger-ghost {
-      background: transparent;
-      color: var(--danger);
-      padding: 6px 8px;
-      border-radius: 8px;
-    }
+    .btn-discount { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; }
+    .btn-discount.active { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .btn-danger-ghost { background: transparent; color: var(--danger); padding: 5px 7px; border-radius: 8px; }
     .btn-danger-ghost:hover { background: #fef2f2; }
 
     .discount-box {
       display: none;
-      margin-top: 12px;
-      padding: 12px 14px;
+      margin-top: 10px;
+      padding: 12px;
       border-radius: 12px;
       background: #fffbeb;
       border: 1px solid #fde68a;
@@ -196,7 +262,15 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 16px;
+      margin-top: 14px;
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--accent-dark);
+      min-height: 18px;
+      font-weight: 600;
     }
 
     /* ==================== PREVIEW 1/2 A4 ==================== */
@@ -225,11 +299,11 @@
       transform-origin: top center;
     }
 
-    @media (max-width: 1220px) {
-      .nota-sheet { transform: scale(0.76); margin-bottom: -34mm; }
+    @media (max-width: 1280px) {
+      .nota-sheet { transform: scale(0.74); margin-bottom: -36mm; }
     }
-    @media (max-width: 980px) {
-      .nota-sheet { transform: scale(0.85); margin-bottom: -20mm; }
+    @media (max-width: 1020px) {
+      .nota-sheet { transform: scale(0.84); margin-bottom: -22mm; }
     }
 
     .nota-header {
@@ -241,34 +315,11 @@
       gap: 12px;
     }
 
-    .brand-name {
-      font-size: 15pt;
-      font-weight: 800;
-      color: #0f766e;
-      letter-spacing: 0.02em;
-      margin: 0;
-    }
+    .brand-name { font-size: 15pt; font-weight: 800; color: #0f766e; margin: 0; }
+    .brand-sub { font-size: 8.2pt; font-weight: 600; color: #334155; margin: 1px 0 2px; }
+    .brand-addr { font-size: 7.7pt; color: #475569; margin: 0; max-width: 120mm; }
 
-    .brand-sub {
-      font-size: 8.2pt;
-      font-weight: 600;
-      color: #334155;
-      margin: 1px 0 2px;
-    }
-
-    .brand-addr {
-      font-size: 7.7pt;
-      color: #475569;
-      margin: 0;
-      max-width: 120mm;
-    }
-
-    .nota-meta {
-      text-align: right;
-      font-size: 8pt;
-      white-space: nowrap;
-    }
-
+    .nota-meta { text-align: right; font-size: 8pt; white-space: nowrap; }
     .nota-meta strong {
       display: inline-block;
       font-size: 10.5pt;
@@ -289,69 +340,22 @@
       border-bottom: 1px dashed #cbd5e1;
     }
 
-    .nota-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 5px;
-      font-size: 8.3pt;
-    }
-
-    .nota-table th {
-      background: #0f766e;
-      color: #fff;
-      padding: 4px 6px;
-      text-align: left;
-      font-weight: 600;
-    }
-
+    .nota-table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 8.3pt; }
+    .nota-table th { background: #0f766e; color: #fff; padding: 4px 6px; text-align: left; font-weight: 600; }
     .nota-table th.num, .nota-table td.num { text-align: right; }
     .nota-table th.center, .nota-table td.center { text-align: center; }
+    .nota-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
 
-    .nota-table td {
-      padding: 4px 6px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .tag-jenis {
-      display: inline-block;
-      font-size: 7pt;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 3px;
-      text-transform: uppercase;
-    }
+    .tag-jenis { display: inline-block; font-size: 7pt; font-weight: 700; padding: 1px 5px; border-radius: 3px; text-transform: uppercase; }
     .tag-barang { background: #e0f2fe; color: #0369a1; }
     .tag-jasa { background: #fef3c7; color: #92400e; }
 
-    .nota-bottom {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 12px;
-      margin-top: 8px;
-      align-items: end;
-    }
-
-    .nota-notes {
-      font-size: 7.8pt;
-      color: #475569;
-    }
-
-    .sign-row {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 10px;
-      text-align: center;
-      font-size: 7.8pt;
-    }
-
+    .nota-bottom { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; margin-top: 8px; align-items: end; }
+    .nota-notes { font-size: 7.8pt; color: #475569; }
+    .sign-row { display: flex; justify-content: space-between; margin-top: 10px; text-align: center; font-size: 7.8pt; }
     .sign-space { height: 34px; }
 
-    .summary-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 8.4pt;
-    }
-
+    .summary-table { width: 100%; border-collapse: collapse; font-size: 8.4pt; }
     .summary-table td { padding: 2.5px 4px; }
     .summary-table td.val { text-align: right; font-weight: 600; }
     .summary-table tr.total-row td {
@@ -367,125 +371,208 @@
       .panel:first-child, .toolbar, .panel-title .badge { display: none !important; }
       .app-shell { display: block; }
       .panel, .preview-stage { border: none; box-shadow: none; padding: 0; background: #fff; }
-      .nota-sheet {
-        transform: none !important;
-        margin: 0 !important;
-        width: 210mm;
-        height: 148.5mm;
-        box-shadow: none;
-      }
+      .nota-sheet { transform: none !important; margin: 0 !important; width: 210mm; height: 148.5mm; box-shadow: none; }
       @page { size: 210mm 148.5mm; margin: 0; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- FORM INPUT -->
+    <!-- PANEL KIRI -->
     <section class="panel">
       <div class="panel-title">
-        <span>Input Nota — The Royalless</span>
-        <span class="badge">Format 1/2 A4</span>
+        <span>The Royalless — Kasir &amp; Database</span>
+        <span class="badge">1/2 A4 + JSON Backup</span>
       </div>
 
-      <div class="grid-3">
-        <div>
-          <label for="noNota">No. Nota</label>
-          <input id="noNota" type="text" value="RYL-2026-001" />
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="switchTab('notaTab', this)">🧾 Buat Nota</button>
+        <button type="button" class="tab-btn" onclick="switchTab('dbTab', this)">🗄️ Database Barang &amp; Jasa</button>
+        <button type="button" class="tab-btn" onclick="switchTab('backupTab', this)">💾 Backup &amp; Restore JSON</button>
+      </div>
+
+      <!-- TAB 1: NOTA -->
+      <div class="tab-pane active" id="notaTab">
+        <div class="grid-3">
+          <div>
+            <label for="noNota">No. Nota</label>
+            <input id="noNota" type="text" value="RYL-2026-001" />
+          </div>
+          <div>
+            <label for="tglNota">Tanggal</label>
+            <input id="tglNota" type="date" />
+          </div>
+          <div>
+            <label for="statusBayar">Status</label>
+            <select id="statusBayar">
+              <option value="LUNAS">Lunas</option>
+              <option value="DP / PANJAR">DP / Panjar</option>
+              <option value="BELUM LUNAS">Belum Lunas</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label for="tglNota">Tanggal</label>
-          <input id="tglNota" type="date" />
+
+        <div class="grid-2 section-gap">
+          <div>
+            <label for="namaPelanggan">Nama Pelanggan / Instansi</label>
+            <input id="namaPelanggan" type="text" placeholder="Contoh: Kantor Desa Gunungbatu" />
+          </div>
+          <div>
+            <label for="noHp">No. HP / Keterangan</label>
+            <input id="noHp" type="text" placeholder="Contoh: 0812-xxxx-xxxx" />
+          </div>
         </div>
-        <div>
-          <label for="statusBayar">Status</label>
-          <select id="statusBayar">
-            <option value="LUNAS">Lunas</option>
-            <option value="DP / PANJAR">DP / Panjar</option>
-            <option value="BELUM LUNAS">Belum Lunas</option>
-          </select>
+
+        <div class="section-gap">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label style="margin:0;">Daftar Produk / Jasa (ketik atau klik ▼/▲ untuk cari dari database)</label>
+            <button type="button" class="btn btn-secondary" onclick="addRow()">+ Tambah Baris</button>
+          </div>
+
+          <div class="items-table-wrap">
+            <table class="entry-table" id="entryTable">
+              <thead>
+                <tr>
+                  <th style="width:94px;">Jenis</th>
+                  <th>Nama Barang / Jasa</th>
+                  <th style="width:56px;">Qty</th>
+                  <th style="width:68px;">Satuan</th>
+                  <th style="width:104px;">Harga (Rp)</th>
+                  <th style="width:32px;"></th>
+                </tr>
+              </thead>
+              <tbody id="entryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-gap">
+          <button type="button" class="btn btn-discount" id="btnToggleDiskon" onclick="toggleDiskon()">
+            🏷️ Berikan Diskon
+          </button>
+          <div class="discount-box" id="discountBox">
+            <div class="grid-3">
+              <div>
+                <label for="diskonTipe">Tipe Diskon</label>
+                <select id="diskonTipe" onchange="renderNota()">
+                  <option value="percent">Persen (%)</option>
+                  <option value="nominal">Nominal (Rp)</option>
+                </select>
+              </div>
+              <div>
+                <label for="diskonNilai">Nilai Diskon</label>
+                <input id="diskonNilai" type="number" min="0" step="any" value="0" oninput="renderNota()" />
+              </div>
+              <div>
+                <label for="diskonKet">Catatan Diskon</label>
+                <input id="diskonKet" type="text" placeholder="Mis. Promo Member" oninput="renderNota()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 section-gap">
+          <div>
+            <label for="bayarNominal">Jumlah Dibayar (Rp)</label>
+            <input id="bayarNominal" type="number" min="0" step="500" value="0" oninput="renderNota()" />
+          </div>
+          <div>
+            <label for="catatanNota">Catatan / Garansi</label>
+            <input id="catatanNota" type="text" value="Garansi servis 7 hari (tidak termasuk human error)." oninput="renderNota()" />
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary" onclick="exportToWord()">📄 Ekspor Word (1/2 A4)</button>
+          <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Cetak Langsung</button>
+          <button type="button" class="btn btn-secondary" onclick="resetForm()">↺ Reset Nota</button>
         </div>
       </div>
 
-      <div class="grid-2 section-gap">
-        <div>
-          <label for="namaPelanggan">Nama Pelanggan / Instansi</label>
-          <input id="namaPelanggan" type="text" placeholder="Contoh: Kantor Desa Gunungbatu" />
+      <!-- TAB 2: DATABASE BARANG & JASA -->
+      <div class="tab-pane" id="dbTab">
+        <div class="grid-db">
+          <div>
+            <label for="dbJenis">Jenis</label>
+            <select id="dbJenis">
+              <option value="Barang">Barang</option>
+              <option value="Jasa">Jasa</option>
+            </select>
+          </div>
+          <div>
+            <label for="dbNama">Nama Barang / Jasa</label>
+            <input id="dbNama" type="text" placeholder="Contoh: Tinta Epson 003 Black" />
+          </div>
+          <div>
+            <label for="dbSatuan">Satuan</label>
+            <input id="dbSatuan" type="text" value="Pcs" />
+          </div>
+          <div>
+            <label for="dbHarga">Harga (Rp)</label>
+            <input id="dbHarga" type="number" min="0" step="500" value="0" />
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveDbItem()">+ Simpan</button>
         </div>
-        <div>
-          <label for="noHp">No. HP / Keterangan</label>
-          <input id="noHp" type="text" placeholder="Contoh: 0812-xxxx-xxxx" />
-        </div>
-      </div>
 
-      <div class="section-gap">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label style="margin:0;">Daftar Produk / Jasa</label>
-          <button type="button" class="btn btn-secondary" onclick="addRow()">+ Tambah Baris</button>
+        <div class="grid-2 section-gap">
+          <div>
+            <label for="dbSearch">Cari di Database</label>
+            <input id="dbSearch" type="text" placeholder="Ketik nama barang atau jasa..." oninput="renderDbTable()" />
+          </div>
+          <div>
+            <label for="dbFilterJenis">Filter Jenis</label>
+            <select id="dbFilterJenis" onchange="renderDbTable()">
+              <option value="ALL">Semua</option>
+              <option value="Barang">Barang</option>
+              <option value="Jasa">Jasa</option>
+            </select>
+          </div>
         </div>
 
         <div class="items-table-wrap">
-          <table class="entry-table" id="entryTable">
+          <table class="entry-table">
             <thead>
               <tr>
-                <th style="width:110px;">Jenis</th>
-                <th>Nama Produk / Jasa</th>
-                <th style="width:62px;">Qty</th>
-                <th style="width:74px;">Satuan</th>
-                <th style="width:112px;">Harga (Rp)</th>
-                <th style="width:36px;"></th>
+                <th style="width:82px;">Jenis</th>
+                <th>Nama</th>
+                <th style="width:65px;">Satuan</th>
+                <th style="width:105px;">Harga</th>
+                <th style="width:84px;">Aksi</th>
               </tr>
             </thead>
-            <tbody id="entryBody"></tbody>
+            <tbody id="dbBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- TOMBOL & PANEL DISKON -->
-      <div class="section-gap">
-        <button type="button" class="btn btn-discount" id="btnToggleDiskon" onclick="toggleDiskon()">
-          🏷️ Berikan Diskon
-        </button>
+      <!-- TAB 3: BACKUP & RESTORE JSON -->
+      <div class="tab-pane" id="backupTab">
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">
+          Simpan cadangan <strong>database barang/jasa</strong>, <strong>draft nota aktif</strong>, dan <strong>pengaturan diskon</strong> ke file JSON. Saat restore, Anda bisa memilih menimpa atau menggabungkan data katalog.
+        </p>
 
-        <div class="discount-box" id="discountBox">
-          <div class="grid-3">
-            <div>
-              <label for="diskonTipe">Tipe Diskon</label>
-              <select id="diskonTipe" onchange="renderNota()">
-                <option value="percent">Persen (%)</option>
-                <option value="nominal">Nominal (Rp)</option>
-              </select>
-            </div>
-            <div>
-              <label for="diskonNilai">Nilai Diskon</label>
-              <input id="diskonNilai" type="number" min="0" step="any" value="0" oninput="renderNota()" />
-            </div>
-            <div>
-              <label for="diskonKet">Catatan Diskon</label>
-              <input id="diskonKet" type="text" placeholder="Opsional, mis. Promo Member" oninput="renderNota()" />
-            </div>
-          </div>
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary" onclick="downloadJsonBackup()">⬇️ Backup JSON Sekarang</button>
+          <label class="btn btn-secondary" style="margin:0; cursor:pointer;">
+            ⬆️ Pilih File JSON Restore
+            <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" onchange="handleRestoreFile(event)" />
+          </label>
+          <button type="button" class="btn btn-secondary" onclick="restoreDefaultCatalog()">↺ Katalog Bawaan</button>
+        </div>
+
+        <div class="section-gap">
+          <label for="restoreMode">Mode Restore Database</label>
+          <select id="restoreMode">
+            <option value="merge">Gabungkan (Update harga jika nama sama, tambah item baru)</option>
+            <option value="replace">Timpa Seluruh Database</option>
+          </select>
         </div>
       </div>
 
-      <div class="grid-2 section-gap">
-        <div>
-          <label for="bayarNominal">Jumlah Dibayar (Rp)</label>
-          <input id="bayarNominal" type="number" min="0" step="500" value="0" oninput="renderNota()" />
-        </div>
-        <div>
-          <label for="catatanNota">Catatan / Garansi</label>
-          <input id="catatanNota" type="text" value="Garansi servis 7 hari (tidak termasuk human error)." oninput="renderNota()" />
-        </div>
-      </div>
-
-      <div class="toolbar">
-        <button type="button" class="btn btn-primary" onclick="exportToWord()">📄 Ekspor Word (1/2 A4)</button>
-        <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Cetak Langsung</button>
-        <button type="button" class="btn btn-secondary" onclick="resetForm()">↺ Reset</button>
-      </div>
+      <div class="status-toast" id="statusToast"></div>
     </section>
 
-    <!-- PREVIEW NOTA -->
+    <!-- PANEL KANAN: PREVIEW 1/2 A4 -->
     <section class="panel">
       <div class="panel-title">
         <span>Pratinjau Nota</span>
@@ -520,7 +607,7 @@
                   <th class="center" style="width:28px;">No</th>
                   <th style="width:58px;">Jenis</th>
                   <th>Uraian Barang / Jasa</th>
-                  <th class="center" style="width:42px;">Qty</th>
+                  <th class="center" style="width:52px;">Qty</th>
                   <th class="num" style="width:76px;">Harga</th>
                   <th class="num" style="width:86px;">Jumlah</th>
                 </tr>
@@ -574,22 +661,94 @@
     </section>
   </div>
 
+  <!-- Floating pull-up / pull-down menu -->
+  <div class="combo-menu" id="comboMenu"></div>
+
   <script>
+    const STORAGE_DB_KEY = "royalless_catalog_db_v1";
+    const STORAGE_DRAFT_KEY = "royalless_nota_draft_v1";
+
+    const DEFAULT_CATALOG = [
+      { id: "atk-1", jenis: "Barang", nama: "Kertas HVS A4 75gr (1 Rim)", satuan: "Rim", harga: 52000 },
+      { id: "atk-2", jenis: "Barang", nama: "Kertas HVS F4 75gr (1 Rim)", satuan: "Rim", harga: 56000 },
+      { id: "atk-3", jenis: "Barang", nama: "Pulpen Standar AE7 (Box 12)", satuan: "Box", harga: 24000 },
+      { id: "atk-4", jenis: "Barang", nama: "Tinta Epson 003 Black Original", satuan: "Botol", harga: 85000 },
+      { id: "atk-5", jenis: "Barang", nama: "Map Snelhecter Plastik", satuan: "Pcs", harga: 3500 },
+      { id: "svc-1", jenis: "Jasa", nama: "Cleaning & Head Alignment Printer", satuan: "Paket", harga: 65000 },
+      { id: "svc-2", jenis: "Jasa", nama: "Reset Waste Ink Pad Printer", satuan: "Unit", harga: 75000 },
+      { id: "svc-3", jenis: "Jasa", nama: "Install Ulang Windows + Driver Standar", satuan: "Unit", harga: 100000 },
+      { id: "svc-4", jenis: "Jasa", nama: "Service & Ganti Thermal Paste Laptop/PC", satuan: "Unit", harga: 85000 },
+      { id: "svc-5", jenis: "Jasa", nama: "Diagnosa Kerusakan Hardware", satuan: "Unit", harga: 35000 }
+    ];
+
+    let catalog = [];
+    let activeComboInput = null;
+    let activeComboRow = null;
+
     const fmtRp = (n) => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
 
+    function toast(msg) {
+      const el = document.getElementById("statusToast");
+      el.textContent = msg;
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.textContent = ""; }, 3500);
+    }
+
+    function loadCatalog() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            catalog = parsed;
+            return;
+          }
+        }
+      } catch (_) {}
+      catalog = structuredClone(DEFAULT_CATALOG);
+      saveCatalog();
+    }
+
+    function saveCatalog() {
+      localStorage.setItem(STORAGE_DB_KEY, JSON.stringify(catalog));
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+      closeCombo();
+      if (tabId === "dbTab") renderDbTable();
+    }
+
     function init() {
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById("tglNota").value = today;
+      loadCatalog();
+      document.getElementById("tglNota").value = new Date().toISOString().slice(0, 10);
 
-      addRow("Barang", "Kertas HVS A4 75gr (1 Rim)", 2, "Rim", 52000);
-      addRow("Jasa", "Cleaning & Head Alignment Printer", 1, "Paket", 65000);
+      const loadedDraft = loadDraft();
+      if (!loadedDraft) {
+        addRow("Barang", "Kertas HVS A4 75gr (1 Rim)", 2, "Rim", 52000);
+        addRow("Jasa", "Cleaning & Head Alignment Printer", 1, "Paket", 65000);
+      }
 
-      ["noNota", "tglNota", "statusBayar", "namaPelanggan", "noHp"].forEach((id) => {
-        document.getElementById(id).addEventListener("input", renderNota);
-        document.getElementById(id).addEventListener("change", renderNota);
+      ["noNota", "tglNota", "statusBayar", "namaPelanggan", "noHp", "bayarNominal", "catatanNota"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", () => { renderNota(); saveDraft(); });
+        el.addEventListener("change", () => { renderNota(); saveDraft(); });
       });
 
+      renderDbTable();
       renderNota();
+
+      document.addEventListener("click", (e) => {
+        const menu = document.getElementById("comboMenu");
+        if (!menu.contains(e.target) && !e.target.closest(".combo-wrap")) {
+          closeCombo();
+        }
+      });
+      window.addEventListener("scroll", closeCombo, true);
+      window.addEventListener("resize", closeCombo);
     }
 
     function addRow(jenis = "Barang", nama = "", qty = 1, satuan = "Pcs", harga = 0) {
@@ -597,15 +756,25 @@
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>
-          <select class="row-jenis" onchange="renderNota()">
+          <select class="row-jenis" onchange="renderNota(); saveDraft();">
             <option value="Barang" ${jenis === "Barang" ? "selected" : ""}>Barang</option>
             <option value="Jasa" ${jenis === "Jasa" ? "selected" : ""}>Jasa</option>
           </select>
         </td>
-        <td><input type="text" class="row-nama" value="${escapeAttr(nama)}" placeholder="Nama barang atau jasa" oninput="renderNota()" /></td>
-        <td><input type="number" class="row-qty" min="1" value="${qty}" oninput="renderNota()" /></td>
-        <td><input type="text" class="row-satuan" value="${escapeAttr(satuan)}" oninput="renderNota()" /></td>
-        <td><input type="number" class="row-harga" min="0" step="500" value="${harga}" oninput="renderNota()" /></td>
+        <td>
+          <div class="combo-wrap">
+            <div class="combo-input-row">
+              <input type="text" class="row-nama" value="${escapeAttr(nama)}" placeholder="Cari / ketik item..."
+                onfocus="openCombo(this, 'down')"
+                oninput="openCombo(this, 'auto'); renderNota(); saveDraft();" />
+              <button type="button" class="combo-toggle" title="Pull-down daftar" onclick="toggleCombo(this, 'down')">▼</button>
+              <button type="button" class="combo-toggle" title="Pull-up daftar" onclick="toggleCombo(this, 'up')">▲</button>
+            </div>
+          </div>
+        </td>
+        <td><input type="number" class="row-qty" min="1" value="${qty}" oninput="renderNota(); saveDraft();" /></td>
+        <td><input type="text" class="row-satuan" value="${escapeAttr(satuan)}" oninput="renderNota(); saveDraft();" /></td>
+        <td><input type="number" class="row-harga" min="0" step="500" value="${harga}" oninput="renderNota(); saveDraft();" /></td>
         <td><button type="button" class="btn-danger-ghost" title="Hapus" onclick="removeRow(this)">✕</button></td>
       `;
       tbody.appendChild(tr);
@@ -617,204 +786,193 @@
       if (tbody.rows.length > 1) {
         btn.closest("tr").remove();
         renderNota();
+        saveDraft();
       }
     }
 
-    function toggleDiskon() {
-      const box = document.getElementById("discountBox");
-      const btn = document.getElementById("btnToggleDiskon");
-      const isOpen = box.classList.toggle("show");
-      btn.classList.toggle("active", isOpen);
-      if (!isOpen) {
-        document.getElementById("diskonNilai").value = 0;
-        renderNota();
+    function toggleCombo(btn, direction) {
+      const input = btn.closest(".combo-input-row").querySelector(".row-nama");
+      const menu = document.getElementById("comboMenu");
+      if (menu.classList.contains("open") && activeComboInput === input) {
+        closeCombo();
+        return;
       }
+      openCombo(input, direction);
     }
 
-    function getRowsData() {
-      return [...document.querySelectorAll("#entryBody tr")].map((tr) => {
-        const jenis = tr.querySelector(".row-jenis").value;
-        const nama = tr.querySelector(".row-nama").value.trim() || "-";
-        const qty = Math.max(1, Number(tr.querySelector(".row-qty").value) || 1);
-        const satuan = tr.querySelector(".row-satuan").value.trim() || "Pcs";
-        const harga = Math.max(0, Number(tr.querySelector(".row-harga").value) || 0);
-        return { jenis, nama, qty, satuan, harga, subtotal: qty * harga };
+    function openCombo(input, direction = "auto") {
+      const tr = input.closest("tr");
+      const jenisFilter = tr.querySelector(".row-jenis").value;
+      const q = input.value.trim().toLowerCase();
+
+      const matches = catalog.filter((item) => {
+        const matchJenis = item.jenis === jenisFilter || !q;
+        const matchText = !q || item.nama.toLowerCase().includes(q) || item.jenis.toLowerCase().includes(q);
+        return matchJenis && matchText;
       });
+
+      const fallback = matches.length ? matches : catalog.filter((item) => !q || item.nama.toLowerCase().includes(q));
+      const list = fallback.slice(0, 25);
+
+      const menu = document.getElementById("comboMenu");
+      if (!list.length) {
+        menu.innerHTML = `<div class="combo-item"><span class="combo-meta">Tidak ada item di database</span></div>`;
+      } else {
+        menu.innerHTML = list.map((item) => `
+          <div class="combo-item" data-id="${escapeAttr(item.id)}">
+            <div>
+              <strong>${escapeHtml(item.nama)}</strong>
+              <div class="combo-meta">${escapeHtml(item.jenis)} • ${escapeHtml(item.satuan)}</div>
+            </div>
+            <div class="combo-meta" style="font-weight:700; color:#0f766e;">${fmtRp(item.harga)}</div>
+          </div>
+        `).join("");
+
+        menu.querySelectorAll(".combo-item[data-id]").forEach((el) => {
+          el.addEventListener("mousedown", (ev) => {
+            ev.preventDefault();
+            const found = catalog.find((c) => c.id === el.dataset.id);
+            if (!found || !activeComboRow) return;
+            activeComboRow.querySelector(".row-jenis").value = found.jenis;
+            activeComboRow.querySelector(".row-nama").value = found.nama;
+            activeComboRow.querySelector(".row-satuan").value = found.satuan;
+            activeComboRow.querySelector(".row-harga").value = found.harga;
+            closeCombo();
+            renderNota();
+            saveDraft();
+          });
+        });
+      }
+
+      const rect = input.getBoundingClientRect();
+      menu.style.width = Math.max(rect.width + 64, 280) + "px";
+      menu.style.left = Math.min(rect.left, window.innerWidth - 300) + "px";
+
+      const menuHeight = Math.min(230, list.length * 46 + 12);
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const openUp = direction === "up" || (direction === "auto" && spaceBelow < menuHeight + 12 && rect.top > menuHeight + 12);
+
+      if (openUp) {
+        menu.style.top = Math.max(8, rect.top - menuHeight - 6) + "px";
+      } else {
+        menu.style.top = Math.min(window.innerHeight - menuHeight - 8, rect.bottom + 6) + "px";
+      }
+
+      activeComboInput = input;
+      activeComboRow = tr;
+      menu.classList.add("open");
     }
 
-    function renderNota() {
-      const noNota = document.getElementById("noNota").value.trim() || "-";
-      const tglVal = document.getElementById("tglNota").value;
-      const tglFmt = tglVal ? new Date(tglVal + "T00:00:00").toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-";
-      const status = document.getElementById("statusBayar").value;
-      const pelanggan = document.getElementById("namaPelanggan").value.trim() || "-";
-      const hp = document.getElementById("noHp").value.trim() || "-";
-      const catatan = document.getElementById("catatanNota").value.trim();
+    function closeCombo() {
+      document.getElementById("comboMenu").classList.remove("open");
+      activeComboInput = null;
+      activeComboRow = null;
+    }
 
-      document.getElementById("prevNo").textContent = noNota;
-      document.getElementById("prevTgl").textContent = tglFmt;
-      document.getElementById("prevStatus").textContent = status;
-      document.getElementById("prevPelanggan").textContent = pelanggan;
-      document.getElementById("prevHp").textContent = hp;
-      document.getElementById("prevCatatan").textContent = catatan;
+    /* ==================== DATABASE CRUD ==================== */
+    function saveDbItem() {
+      const jenis = document.getElementById("dbJenis").value;
+      const nama = document.getElementById("dbNama").value.trim();
+      const satuan = document.getElementById("dbSatuan").value.trim() || "Pcs";
+      const harga = Math.max(0, Number(document.getElementById("dbHarga").value) || 0);
 
-      const rows = getRowsData();
-      const prevBody = document.getElementById("prevBody");
-      prevBody.innerHTML = rows.map((r, i) => `
+      if (!nama) {
+        toast("Isi nama barang atau jasa terlebih dahulu.");
+        return;
+      }
+
+      const existingIdx = catalog.findIndex((i) => i.nama.toLowerCase() === nama.toLowerCase() && i.jenis === jenis);
+      if (existingIdx >= 0) {
+        catalog[existingIdx] = { ...catalog[existingIdx], satuan, harga };
+        toast("Item database diperbarui.");
+      } else {
+        catalog.unshift({ id: "db-" + Date.now(), jenis, nama, satuan, harga });
+        toast("Item baru ditambahkan ke database.");
+      }
+
+      saveCatalog();
+      document.getElementById("dbNama").value = "";
+      document.getElementById("dbHarga").value = 0;
+      renderDbTable();
+    }
+
+    function deleteDbItem(id) {
+      catalog = catalog.filter((i) => i.id !== id);
+      saveCatalog();
+      renderDbTable();
+      toast("Item dihapus dari database.");
+    }
+
+    function useDbItemInNota(id) {
+      const item = catalog.find((i) => i.id === id);
+      if (!item) return;
+      addRow(item.jenis, item.nama, 1, item.satuan, item.harga);
+      saveDraft();
+      document.querySelectorAll(".tab-btn")[0].click();
+      toast(`"${item.nama}" dimasukkan ke nota.`);
+    }
+
+    function renderDbTable() {
+      const q = document.getElementById("dbSearch").value.trim().toLowerCase();
+      const filterJenis = document.getElementById("dbFilterJenis").value;
+      const tbody = document.getElementById("dbBody");
+
+      const list = catalog.filter((i) => {
+        const okJenis = filterJenis === "ALL" || i.jenis === filterJenis;
+        const okQ = !q || i.nama.toLowerCase().includes(q);
+        return okJenis && okQ;
+      });
+
+      tbody.innerHTML = list.map((item) => `
         <tr>
-          <td class="center">${i + 1}</td>
-          <td><span class="tag-jenis ${r.jenis === "Jasa" ? "tag-jasa" : "tag-barang"}">${r.jenis}</span></td>
-          <td>${escapeHtml(r.nama)}</td>
-          <td class="center">${r.qty} ${escapeHtml(r.satuan)}</td>
-          <td class="num">${fmtRp(r.harga)}</td>
-          <td class="num">${fmtRp(r.subtotal)}</td>
+          <td><span class="tag-jenis ${item.jenis === "Jasa" ? "tag-jasa" : "tag-barang"}">${item.jenis}</span></td>
+          <td>${escapeHtml(item.nama)}</td>
+          <td>${escapeHtml(item.satuan)}</td>
+          <td>${fmtRp(item.harga)}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-secondary" style="padding:4px 7px; font-size:11px;" onclick="useDbItemInNota('${escapeAttr(item.id)}')">+ Nota</button>
+            <button type="button" class="btn-danger-ghost" onclick="deleteDbItem('${escapeAttr(item.id)}')">✕</button>
+          </td>
         </tr>
-      `).join("");
-
-      const subtotal = rows.reduce((acc, r) => acc + r.subtotal, 0);
-
-      const diskonOpen = document.getElementById("discountBox").classList.contains("show");
-      const diskonTipe = document.getElementById("diskonTipe").value;
-      const diskonNilai = Math.max(0, Number(document.getElementById("diskonNilai").value) || 0);
-      const diskonKet = document.getElementById("diskonKet").value.trim();
-
-      let potongan = 0;
-      let labelDiskon = "Diskon";
-      if (diskonOpen && diskonNilai > 0) {
-        if (diskonTipe === "percent") {
-          const pct = Math.min(100, diskonNilai);
-          potongan = (subtotal * pct) / 100;
-          labelDiskon = `Diskon (${pct}%)`;
-        } else {
-          potongan = Math.min(subtotal, diskonNilai);
-          labelDiskon = "Diskon";
-        }
-        if (diskonKet) labelDiskon += ` - ${diskonKet}`;
-      }
-
-      const totalAkhir = Math.max(0, subtotal - potongan);
-      const bayar = Math.max(0, Number(document.getElementById("bayarNominal").value) || 0);
-      const selisih = bayar - totalAkhir;
-
-      document.getElementById("prevSubtotal").textContent = fmtRp(subtotal);
-
-      const diskonRow = document.getElementById("prevDiskonRow");
-      if (potongan > 0) {
-        diskonRow.style.display = "";
-        document.getElementById("prevDiskonLabel").textContent = labelDiskon;
-        document.getElementById("prevDiskonVal").textContent = "- " + fmtRp(potongan);
-      } else {
-        diskonRow.style.display = "none";
-      }
-
-      document.getElementById("prevTotal").textContent = fmtRp(totalAkhir);
-      document.getElementById("prevBayar").textContent = fmtRp(bayar);
-
-      const kembaliLabel = document.getElementById("prevKembaliLabel");
-      const kembaliVal = document.getElementById("prevKembali");
-      if (selisih >= 0) {
-        kembaliLabel.textContent = "Kembalian";
-        kembaliVal.textContent = fmtRp(selisih);
-      } else {
-        kembaliLabel.textContent = "Sisa Tagihan";
-        kembaliVal.textContent = fmtRp(Math.abs(selisih));
-      }
+      `).join("") || `<tr><td colspan="5" style="text-align:center; color:#64748b;">Belum ada data.</td></tr>`;
     }
 
-    function exportToWord() {
-      const noNota = document.getElementById("noNota").value.trim() || "NOTA";
-      const sheetHtml = document.getElementById("notaSheet").innerHTML;
-
-      // Ukuran 1/2 A4 Landscape (210mm x 148.5mm) di MS Word
-      const wordDoc = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:w="urn:schemas-microsoft-com:office:word"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="utf-8" />
-          <title>${escapeHtml(noNota)}</title>
-          <style>
-            @page {
-              size: 210mm 148.5mm;
-              mso-page-orientation: landscape;
-              margin: 6mm 8mm 6mm 8mm;
-            }
-            body {
-              font-family: "Segoe UI", Arial, sans-serif;
-              font-size: 9pt;
-              color: #0f172a;
-              margin: 0;
-            }
-            .nota-header {
-              display: flex;
-              justify-content: space-between;
-              border-bottom: 2px solid #0f766e;
-              padding-bottom: 5px;
-            }
-            .brand-name { font-size: 14pt; font-weight: bold; color: #0f766e; margin: 0; }
-            .brand-sub { font-size: 8.5pt; font-weight: bold; color: #334155; }
-            .brand-addr { font-size: 8pt; color: #475569; margin: 0; }
-            .nota-meta { text-align: right; font-size: 8pt; }
-            .customer-strip {
-              display: flex;
-              justify-content: space-between;
-              font-size: 8.5pt;
-              padding: 5px 0;
-              border-bottom: 1px dashed #94a3b8;
-            }
-            table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 8.5pt; }
-            th { background: #0f766e; color: #fff; padding: 4px 6px; text-align: left; }
-            td { padding: 4px 6px; border-bottom: 1px solid #cbd5e1; }
-            .num { text-align: right; }
-            .center { text-align: center; }
-            .tag-jenis { font-weight: bold; font-size: 7.5pt; }
-            .nota-bottom { display: flex; justify-content: space-between; margin-top: 10px; gap: 14px; }
-            .nota-notes { width: 58%; font-size: 8pt; color: #475569; }
-            .sign-row { display: flex; justify-content: space-between; margin-top: 14px; text-align: center; }
-            .sign-space { height: 34px; }
-            .summary-table { width: 40%; font-size: 8.5pt; }
-            .summary-table td { border: none; padding: 2px 4px; }
-            .summary-table .val { text-align: right; font-weight: bold; }
-            .total-row td { border-top: 1.5px solid #0f172a; font-weight: bold; color: #0f766e; }
-          </style>
-        </head>
-        <body>${sheetHtml}</body>
-        </html>
-      `;
-
-      const blob = new Blob(["\ufeff", wordDoc], { type: "application/msword;charset=utf-8" });
+    /* ==================== BACKUP & RESTORE JSON ==================== */
+    function downloadJsonBackup() {
+      const payload = {
+        app: "The Royalless Nota & Catalog",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        catalog,
+        draft: collectDraft()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `Nota_${noNota.replace(/[^a-zA-Z0-9_-]/g, "_")}_HalfA4.doc`;
+      a.download = `Backup_Royalless_${stamp}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+      toast("File backup JSON berhasil diunduh.");
     }
 
-    function resetForm() {
-      document.getElementById("namaPelanggan").value = "";
-      document.getElementById("noHp").value = "";
-      document.getElementById("bayarNominal").value = 0;
-      document.getElementById("diskonNilai").value = 0;
-      document.getElementById("diskonKet").value = "";
-      document.getElementById("discountBox").classList.remove("show");
-      document.getElementById("btnToggleDiskon").classList.remove("active");
-      document.getElementById("entryBody").innerHTML = "";
-      addRow("Barang", "", 1, "Pcs", 0);
-      renderNota();
-    }
+    function handleRestoreFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "{}"));
+          const incomingCatalog = Array.isArray(data.catalog) ? data.catalog : (Array.isArray(data) ? data : null);
+          if (!incomingCatalog) {
+            toast("Format JSON tidak dikenali.");
+            return;
+          }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function escapeAttr(str) {
-      return String(str).replace(/"/g, "&quot;");
-    }
-
-    init();
-  </script>
-</body>
-</html>
+          const mode = document.getElementById("restoreMode").value;
+          const sanitized = incomingCatalog.map((item, idx) => ({
+            id: String(item.id || `rest-${Date.now()}-${idx}`),
+            jenis: item.jenis === "Jasa" ? "J
