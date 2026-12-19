@@ -102,7 +102,7 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-    .grid-db { display: grid; grid-template-columns: 110px 1.6fr 78px 115px auto; gap: 8px; align-items: end; }
+    .grid-db { display: grid; grid-template-columns: 104px 1.55fr 74px 112px auto; gap: 8px; align-items: end; }
 
     @media (max-width: 720px) {
       .grid-2, .grid-3, .grid-db { grid-template-columns: 1fr; }
@@ -231,10 +231,28 @@
     .btn-primary:hover { background: var(--accent-dark); }
     .btn-secondary { background: #f1f5f9; color: var(--ink); border: 1px solid var(--border); }
     .btn-secondary:hover { background: #e2e8f0; }
+    .btn-edit { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .btn-edit:hover { background: #dbeafe; }
     .btn-discount { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; }
     .btn-discount.active { background: var(--amber); color: #fff; border-color: var(--amber); }
     .btn-danger-ghost { background: transparent; color: var(--danger); padding: 5px 7px; border-radius: 8px; }
     .btn-danger-ghost:hover { background: #fef2f2; }
+
+    .edit-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 12px;
+      font-weight: 600;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .edit-banner.show { display: flex; }
 
     .discount-box {
       display: none;
@@ -473,6 +491,11 @@
 
       <!-- TAB 2: DATABASE -->
       <div class="tab-pane" id="dbTab">
+        <div class="edit-banner" id="editBanner">
+          <span id="editBannerText">Mode Edit Item</span>
+          <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:11px;" onclick="cancelEditDbItem()">Batal Edit</button>
+        </div>
+
         <div class="grid-db">
           <div>
             <label for="dbJenis">Jenis</label>
@@ -493,7 +516,7 @@
             <label for="dbHarga">Harga (Rp)</label>
             <input id="dbHarga" type="number" min="0" step="500" value="0" />
           </div>
-          <button type="button" class="btn btn-primary" onclick="saveDbItem()">+ Simpan</button>
+          <button type="button" class="btn btn-primary" id="btnSaveDb" onclick="saveDbItem()">+ Simpan</button>
         </div>
 
         <div class="grid-2 section-gap">
@@ -515,11 +538,11 @@
           <table class="entry-table">
             <thead>
               <tr>
-                <th style="width:82px;">Jenis</th>
+                <th style="width:78px;">Jenis</th>
                 <th>Nama</th>
-                <th style="width:65px;">Satuan</th>
-                <th style="width:105px;">Harga</th>
-                <th style="width:84px;">Aksi</th>
+                <th style="width:62px;">Satuan</th>
+                <th style="width:100px;">Harga</th>
+                <th style="width:132px;">Aksi</th>
               </tr>
             </thead>
             <tbody id="dbBody"></tbody>
@@ -703,6 +726,7 @@
     ];
 
     let catalog = [];
+    let editingDbId = null;
     let activeComboInput = null;
     let activeComboRow = null;
 
@@ -900,6 +924,33 @@
       activeComboRow = null;
     }
 
+    function startEditDbItem(id) {
+      const item = catalog.find((i) => i.id === id);
+      if (!item) return;
+
+      editingDbId = item.id;
+      document.getElementById("dbJenis").value = item.jenis;
+      document.getElementById("dbNama").value = item.nama;
+      document.getElementById("dbSatuan").value = item.satuan;
+      document.getElementById("dbHarga").value = item.harga;
+
+      document.getElementById("btnSaveDb").textContent = "Update";
+      document.getElementById("editBannerText").textContent = `Mengedit: ${item.nama}`;
+      document.getElementById("editBanner").classList.add("show");
+      document.getElementById("dbHarga").focus();
+      document.getElementById("dbHarga").select();
+    }
+
+    function cancelEditDbItem() {
+      editingDbId = null;
+      document.getElementById("dbJenis").value = "Barang";
+      document.getElementById("dbNama").value = "";
+      document.getElementById("dbSatuan").value = "Pcs";
+      document.getElementById("dbHarga").value = 0;
+      document.getElementById("btnSaveDb").textContent = "+ Simpan";
+      document.getElementById("editBanner").classList.remove("show");
+    }
+
     function saveDbItem() {
       const jenis = document.getElementById("dbJenis").value;
       const nama = document.getElementById("dbNama").value.trim();
@@ -911,22 +962,32 @@
         return;
       }
 
-      const existingIdx = catalog.findIndex((i) => i.nama.toLowerCase() === nama.toLowerCase() && i.jenis === jenis);
-      if (existingIdx >= 0) {
-        catalog[existingIdx] = { ...catalog[existingIdx], satuan, harga };
-        toast("Item database diperbarui.");
+      if (editingDbId) {
+        const idx = catalog.findIndex((i) => i.id === editingDbId);
+        if (idx >= 0) {
+          catalog[idx] = { ...catalog[idx], jenis, nama, satuan, harga };
+          toast(`Harga "${nama}" diperbarui menjadi ${fmtRp(harga)}.`);
+        }
+        cancelEditDbItem();
       } else {
-        catalog.unshift({ id: "db-" + Date.now(), jenis, nama, satuan, harga });
-        toast("Item baru ditambahkan ke database.");
+        const existingIdx = catalog.findIndex((i) => i.nama.toLowerCase() === nama.toLowerCase() && i.jenis === jenis);
+        if (existingIdx >= 0) {
+          catalog[existingIdx] = { ...catalog[existingIdx], satuan, harga };
+          toast("Item database diperbarui.");
+        } else {
+          catalog.unshift({ id: "db-" + Date.now(), jenis, nama, satuan, harga });
+          toast("Item baru ditambahkan ke database.");
+        }
+        document.getElementById("dbNama").value = "";
+        document.getElementById("dbHarga").value = 0;
       }
 
       saveCatalog();
-      document.getElementById("dbNama").value = "";
-      document.getElementById("dbHarga").value = 0;
       renderDbTable();
     }
 
     function deleteDbItem(id) {
+      if (editingDbId === id) cancelEditDbItem();
       catalog = catalog.filter((i) => i.id !== id);
       saveCatalog();
       renderDbTable();
@@ -960,8 +1021,9 @@
           <td>${escapeHtml(item.satuan)}</td>
           <td>${fmtRp(item.harga)}</td>
           <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-edit" style="padding:4px 7px; font-size:11px;" onclick="startEditDbItem('${escapeAttr(item.id)}')">Edit</button>
             <button type="button" class="btn btn-secondary" style="padding:4px 7px; font-size:11px;" onclick="useDbItemInNota('${escapeAttr(item.id)}')">+ Nota</button>
-            <button type="button" class="btn-danger-ghost" onclick="deleteDbItem('${escapeAttr(item.id)}')">✕</button>
+            <button type="button" class="btn-danger-ghost" title="Hapus" onclick="deleteDbItem('${escapeAttr(item.id)}')">✕</button>
           </td>
         </tr>
       `).join("") || `<tr><td colspan="5" style="text-align:center; color:#64748b;">Belum ada data.</td></tr>`;
@@ -1020,6 +1082,7 @@
             });
           }
 
+          cancelEditDbItem();
           saveCatalog();
           renderDbTable();
 
@@ -1039,6 +1102,7 @@
     }
 
     function restoreDefaultCatalog() {
+      cancelEditDbItem();
       catalog = cloneJson(DEFAULT_CATALOG, []);
       saveCatalog();
       renderDbTable();
