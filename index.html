@@ -164,7 +164,7 @@
       vertical-align: middle;
     }
 
-    /* List Barang & Jasa Langsung (Pengganti Tombol ▼ / ▲) */
+    /* List Barang & Jasa Langsung */
     .quick-catalog-bar {
       margin-top: 10px;
       border: 1px solid var(--border);
@@ -307,14 +307,14 @@
       min-height: 148.5mm;
       background: #ffffff;
       color: #0f172a;
-      padding: 8mm 10mm;
+      padding: 7mm 9mm;
       border-radius: 4px;
       box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      font-size: 9.5pt;
-      line-height: 1.35;
+      font-size: 9.2pt;
+      line-height: 1.32;
       transform-origin: top center;
     }
 
@@ -330,74 +330,117 @@
       justify-content: space-between;
       align-items: flex-start;
       border-bottom: 2px solid #0f766e;
-      padding-bottom: 6px;
+      padding-bottom: 5px;
       gap: 12px;
     }
 
-    .brand-name { font-size: 15pt; font-weight: 800; color: #0f766e; margin: 0; }
-    .brand-sub { font-size: 8.2pt; font-weight: 600; color: #334155; margin: 1px 0 2px; }
-    .brand-addr { font-size: 7.7pt; color: #475569; margin: 0; max-width: 120mm; }
+    .brand-name { font-size: 14.5pt; font-weight: 800; color: #0f766e; margin: 0; }
+    .brand-sub { font-size: 8pt; font-weight: 600; color: #334155; margin: 1px 0 2px; }
+    .brand-addr { font-size: 7.5pt; color: #475569; margin: 0; max-width: 120mm; }
 
-    .nota-meta { text-align: right; font-size: 8pt; white-space: nowrap; }
+    .nota-meta { text-align: right; font-size: 7.8pt; white-space: nowrap; }
     .nota-meta strong {
       display: inline-block;
-      font-size: 10.5pt;
+      font-size: 10pt;
       color: #0f172a;
       background: #f0fdfa;
       border: 1px solid #99f6e4;
       padding: 1px 8px;
       border-radius: 4px;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .customer-strip {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      font-size: 8.3pt;
-      padding: 5px 0;
+      font-size: 8.1pt;
+      padding: 4px 0;
       border-bottom: 1px dashed #cbd5e1;
     }
 
-    .nota-table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 8.3pt; }
-    .nota-table th { background: #0f766e; color: #fff; padding: 4px 6px; text-align: left; font-weight: 600; }
+    .nota-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 8.1pt; }
+    .nota-table th { background: #0f766e; color: #fff; padding: 3.5px 6px; text-align: left; font-weight: 600; }
     .nota-table th.num, .nota-table td.num { text-align: right; }
     .nota-table th.center, .nota-table td.center { text-align: center; }
-    .nota-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+    .nota-table td { padding: 3.5px 6px; border-bottom: 1px solid #e2e8f0; }
 
-    .tag-jenis { display: inline-block; font-size: 7pt; font-weight: 700; padding: 1px 5px; border-radius: 3px; text-transform: uppercase; }
+    .tag-jenis { display: inline-block; font-size: 6.9pt; font-weight: 700; padding: 1px 5px; border-radius: 3px; text-transform: uppercase; }
     .tag-barang { background: #e0f2fe; color: #0369a1; }
     .tag-jasa { background: #fef3c7; color: #92400e; }
 
-    .nota-bottom { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; margin-top: 8px; align-items: end; }
-    .nota-notes { font-size: 7.8pt; color: #475569; }
-    .sign-row { display: flex; justify-content: space-between; margin-top: 10px; text-align: center; font-size: 7.8pt; }
-    .sign-space { height: 34px; }
+    .nota-bottom { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; margin-top: 6px; align-items: end; break-inside: avoid; page-break-inside: avoid; }
+    .nota-notes { font-size: 7.6pt; color: #475569; }
+    .sign-row { display: flex; justify-content: space-between; margin-top: 8px; text-align: center; font-size: 7.6pt; }
+    .sign-space { height: 26px; }
 
-    .summary-table { width: 100%; border-collapse: collapse; font-size: 8.4pt; }
-    .summary-table td { padding: 2.5px 4px; }
+    .summary-table { width: 100%; border-collapse: collapse; font-size: 8.2pt; }
+    .summary-table td { padding: 2px 4px; }
     .summary-table td.val { text-align: right; font-weight: 600; }
     .summary-table tr.total-row td {
       border-top: 1.5px solid #0f172a;
-      font-size: 9.8pt;
+      font-size: 9.5pt;
       font-weight: 800;
       color: #0f766e;
-      padding-top: 4px;
+      padding-top: 3px;
     }
 
     @media print {
-      body { background: #fff; padding: 0; }
-      .panel:first-child, .toolbar, .panel-title .badge { display: none !important; }
-      .app-shell { display: block; }
-      .panel, .preview-stage { border: none; box-shadow: none; padding: 0; background: #fff; }
-      .nota-sheet { transform: none !important; margin: 0 !important; width: 210mm; height: 148.5mm; box-shadow: none; }
-      @page { size: 210mm 148.5mm; margin: 0; }
+      html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 210mm;
+        height: 148.5mm;
+        overflow: hidden !important;
+      }
+      .no-print,
+      .panel:first-child,
+      .preview-panel > .panel-title,
+      .toolbar,
+      .panel-title .badge {
+        display: none !important;
+      }
+      .app-shell {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+      }
+      .panel,
+      .preview-panel,
+      .preview-stage {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      .nota-sheet {
+        transform: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 148.5mm !important;
+        min-height: 148.5mm !important;
+        max-height: 148.5mm !important;
+        padding: 6mm 8mm !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      @page {
+        size: 210mm 148.5mm;
+        margin: 0;
+      }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <section class="panel">
+    <section class="panel no-print">
       <div class="panel-title">
         <span>The Royalless — Kasir &amp; Database</span>
         <span class="badge">Final Offline • 1/2 A4</span>
@@ -463,7 +506,7 @@
             </table>
           </div>
 
-          <!-- List barang & jasa langsung (menggantikan tombol pull down / pull up) -->
+          <!-- List barang & jasa langsung -->
           <div class="quick-catalog-bar">
             <div class="quick-catalog-head">
               <input id="quickSearch" class="qc-search" type="text" placeholder="Cari barang / jasa untuk langsung masuk nota..." oninput="renderQuickCatalog()" />
@@ -609,8 +652,8 @@
     </section>
 
     <!-- PANEL KANAN: PREVIEW 1/2 A4 -->
-    <section class="panel">
-      <div class="panel-title">
+    <section class="panel preview-panel">
+      <div class="panel-title no-print">
         <span>Pratinjau Nota</span>
         <span class="badge">210 × 148.5 mm</span>
       </div>
