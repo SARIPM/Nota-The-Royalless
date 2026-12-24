@@ -164,53 +164,71 @@
       vertical-align: middle;
     }
 
-    .combo-wrap { position: relative; }
-    .combo-input-row { display: flex; gap: 3px; align-items: center; }
-
-    .combo-toggle {
-      padding: 7px 8px;
+    /* List Barang & Jasa Langsung (Pengganti Tombol ▼ / ▲) */
+    .quick-catalog-bar {
+      margin-top: 10px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 12px;
       background: #f8fafc;
-      color: var(--ink);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
+      padding: 10px;
     }
 
-    .combo-toggle:hover { background: #e2e8f0; }
+    .quick-catalog-head {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
 
-    .combo-menu {
-      position: fixed;
-      z-index: 9999;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
-      max-height: 240px;
+    .quick-catalog-head input,
+    .quick-catalog-head select {
+      padding: 6px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .quick-catalog-head .qc-search { flex: 1 1 190px; }
+    .quick-catalog-head .qc-filter { width: 120px; flex: 0 0 auto; }
+
+    .quick-catalog-list {
+      max-height: 196px;
       overflow-y: auto;
-      display: none;
-      min-width: 260px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
     }
 
-    .combo-menu.open { display: block; }
-
-    .combo-item {
-      padding: 7px 10px;
-      cursor: pointer;
+    .qc-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
+      gap: 10px;
+      padding: 7px 10px;
       border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
     }
 
-    .combo-item:last-child { border-bottom: none; }
-    .combo-item:hover { background: var(--accent-soft); }
+    .qc-item:last-child { border-bottom: none; }
+    .qc-item:hover { background: var(--accent-soft); }
 
-    .combo-meta { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+    .qc-info { min-width: 0; }
+    .qc-title { font-weight: 600; color: var(--ink); }
+    .qc-sub { font-size: 10.5px; color: var(--muted); }
+
+    .qc-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .qc-price {
+      font-weight: 700;
+      color: var(--accent-dark);
+      white-space: nowrap;
+      font-size: 11.5px;
+    }
 
     .btn {
       display: inline-flex;
@@ -425,8 +443,8 @@
 
         <div class="section-gap">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <label style="margin:0;">Daftar Produk / Jasa (ketik atau klik ▼/▲ untuk cari dari database)</label>
-            <button type="button" class="btn btn-secondary" onclick="addRow()">+ Tambah Baris</button>
+            <label style="margin:0;">Daftar Produk / Jasa pada Nota</label>
+            <button type="button" class="btn btn-secondary" onclick="addRow()">+ Tambah Baris Kosong</button>
           </div>
 
           <div class="items-table-wrap">
@@ -443,6 +461,19 @@
               </thead>
               <tbody id="entryBody"></tbody>
             </table>
+          </div>
+
+          <!-- List barang & jasa langsung (menggantikan tombol pull down / pull up) -->
+          <div class="quick-catalog-bar">
+            <div class="quick-catalog-head">
+              <input id="quickSearch" class="qc-search" type="text" placeholder="Cari barang / jasa untuk langsung masuk nota..." oninput="renderQuickCatalog()" />
+              <select id="quickFilterJenis" class="qc-filter" onchange="renderQuickCatalog()">
+                <option value="ALL">Semua</option>
+                <option value="Barang">Barang</option>
+                <option value="Jasa">Jasa</option>
+              </select>
+            </div>
+            <div class="quick-catalog-list" id="quickCatalogList"></div>
           </div>
         </div>
 
@@ -666,8 +697,6 @@
     </section>
   </div>
 
-  <div class="combo-menu" id="comboMenu"></div>
-
   <script>
     const STORAGE_DB_KEY = "royalless_catalog_db_v1";
     const STORAGE_DRAFT_KEY = "royalless_nota_draft_v1";
@@ -727,8 +756,6 @@
 
     let catalog = [];
     let editingDbId = null;
-    let activeComboInput = null;
-    let activeComboRow = null;
 
     const fmtRp = (n) => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
 
@@ -775,8 +802,8 @@
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
       document.getElementById(tabId).classList.add("active");
       btn.classList.add("active");
-      closeCombo();
       if (tabId === "dbTab") renderDbTable();
+      if (tabId === "notaTab") renderQuickCatalog();
     }
 
     function init() {
@@ -795,15 +822,9 @@
         el.addEventListener("change", () => { renderNota(); saveDraft(); });
       });
 
+      renderQuickCatalog();
       renderDbTable();
       renderNota();
-
-      document.addEventListener("click", (e) => {
-        const menu = document.getElementById("comboMenu");
-        if (!menu.contains(e.target) && !e.target.closest(".combo-wrap")) closeCombo();
-      });
-      window.addEventListener("scroll", closeCombo, true);
-      window.addEventListener("resize", closeCombo);
     }
 
     function addRow(jenis = "Barang", nama = "", qty = 1, satuan = "Pcs", harga = 0) {
@@ -816,17 +837,7 @@
             <option value="Jasa" ${jenis === "Jasa" ? "selected" : ""}>Jasa</option>
           </select>
         </td>
-        <td>
-          <div class="combo-wrap">
-            <div class="combo-input-row">
-              <input type="text" class="row-nama" value="${escapeAttr(nama)}" placeholder="Cari / ketik item..."
-                onfocus="openCombo(this, 'down')"
-                oninput="openCombo(this, 'auto'); renderNota(); saveDraft();" />
-              <button type="button" class="combo-toggle" title="Pull-down daftar" onclick="toggleCombo(this, 'down')">▼</button>
-              <button type="button" class="combo-toggle" title="Pull-up daftar" onclick="toggleCombo(this, 'up')">▲</button>
-            </div>
-          </div>
-        </td>
+        <td><input type="text" class="row-nama" value="${escapeAttr(nama)}" placeholder="Nama barang / jasa..." oninput="renderNota(); saveDraft();" /></td>
         <td><input type="number" class="row-qty" min="1" value="${qty}" oninput="renderNota(); saveDraft();" /></td>
         <td><input type="text" class="row-satuan" value="${escapeAttr(satuan)}" oninput="renderNota(); saveDraft();" /></td>
         <td><input type="number" class="row-harga" min="0" step="500" value="${harga}" oninput="renderNota(); saveDraft();" /></td>
@@ -845,83 +856,72 @@
       }
     }
 
-    function toggleCombo(btn, direction) {
-      const input = btn.closest(".combo-input-row").querySelector(".row-nama");
-      const menu = document.getElementById("comboMenu");
-      if (menu.classList.contains("open") && activeComboInput === input) {
-        closeCombo();
-        return;
-      }
-      openCombo(input, direction);
-    }
+    function addCatalogItemToNota(id) {
+      const item = catalog.find((c) => c.id === id);
+      if (!item) return;
 
-    function openCombo(input, direction = "auto") {
-      const tr = input.closest("tr");
-      const jenisFilter = tr.querySelector(".row-jenis").value;
-      const q = input.value.trim().toLowerCase();
-
-      const matches = catalog.filter((item) => {
-        const matchJenis = item.jenis === jenisFilter || !q;
-        const matchText = !q || item.nama.toLowerCase().includes(q) || item.jenis.toLowerCase().includes(q);
-        return matchJenis && matchText;
+      const rows = [...document.querySelectorAll("#entryBody tr")];
+      const existingRow = rows.find((tr) => {
+        const nama = tr.querySelector(".row-nama").value.trim().toLowerCase();
+        const jenis = tr.querySelector(".row-jenis").value;
+        return nama === item.nama.toLowerCase() && jenis === item.jenis;
       });
 
-      const fallback = matches.length ? matches : catalog.filter((item) => !q || item.nama.toLowerCase().includes(q));
-      const list = fallback.slice(0, 30);
-
-      const menu = document.getElementById("comboMenu");
-      if (!list.length) {
-        menu.innerHTML = `<div class="combo-item"><span class="combo-meta">Tidak ada item di database</span></div>`;
+      if (existingRow) {
+        const qtyInput = existingRow.querySelector(".row-qty");
+        qtyInput.value = Math.max(1, (Number(qtyInput.value) || 0) + 1);
+        existingRow.querySelector(".row-satuan").value = item.satuan;
+        existingRow.querySelector(".row-harga").value = item.harga;
       } else {
-        menu.innerHTML = list.map((item) => `
-          <div class="combo-item" data-id="${escapeAttr(item.id)}">
-            <div>
-              <strong>${escapeHtml(item.nama)}</strong>
-              <div class="combo-meta">${escapeHtml(item.jenis)} • ${escapeHtml(item.satuan)}</div>
-            </div>
-            <div class="combo-meta" style="font-weight:700; color:#0f766e;">${fmtRp(item.harga)}</div>
-          </div>
-        `).join("");
-
-        menu.querySelectorAll(".combo-item[data-id]").forEach((el) => {
-          el.addEventListener("mousedown", (ev) => {
-            ev.preventDefault();
-            const found = catalog.find((c) => c.id === el.dataset.id);
-            if (!found || !activeComboRow) return;
-            activeComboRow.querySelector(".row-jenis").value = found.jenis;
-            activeComboRow.querySelector(".row-nama").value = found.nama;
-            activeComboRow.querySelector(".row-satuan").value = found.satuan;
-            activeComboRow.querySelector(".row-harga").value = found.harga;
-            closeCombo();
-            renderNota();
-            saveDraft();
-          });
-        });
+        const emptyRow = rows.find((tr) => !tr.querySelector(".row-nama").value.trim());
+        if (emptyRow) {
+          emptyRow.querySelector(".row-jenis").value = item.jenis;
+          emptyRow.querySelector(".row-nama").value = item.nama;
+          emptyRow.querySelector(".row-qty").value = 1;
+          emptyRow.querySelector(".row-satuan").value = item.satuan;
+          emptyRow.querySelector(".row-harga").value = item.harga;
+        } else {
+          addRow(item.jenis, item.nama, 1, item.satuan, item.harga);
+        }
       }
 
-      const rect = input.getBoundingClientRect();
-      menu.style.width = Math.max(rect.width + 64, 280) + "px";
-      menu.style.left = Math.min(rect.left, window.innerWidth - 300) + "px";
-
-      const menuHeight = Math.min(240, list.length * 46 + 12);
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const openUp = direction === "up" || (direction === "auto" && spaceBelow < menuHeight + 12 && rect.top > menuHeight + 12);
-
-      if (openUp) {
-        menu.style.top = Math.max(8, rect.top - menuHeight - 6) + "px";
-      } else {
-        menu.style.top = Math.min(window.innerHeight - menuHeight - 8, rect.bottom + 6) + "px";
-      }
-
-      activeComboInput = input;
-      activeComboRow = tr;
-      menu.classList.add("open");
+      renderNota();
+      saveDraft();
+      toast(`"${item.nama}" masuk ke nota.`);
     }
 
-    function closeCombo() {
-      document.getElementById("comboMenu").classList.remove("open");
-      activeComboInput = null;
-      activeComboRow = null;
+    function renderQuickCatalog() {
+      const q = (document.getElementById("quickSearch")?.value || "").trim().toLowerCase();
+      const filterJenis = document.getElementById("quickFilterJenis")?.value || "ALL";
+      const container = document.getElementById("quickCatalogList");
+      if (!container) return;
+
+      const list = catalog.filter((item) => {
+        const okJenis = filterJenis === "ALL" || item.jenis === filterJenis;
+        const okQ = !q || item.nama.toLowerCase().includes(q) || item.satuan.toLowerCase().includes(q);
+        return okJenis && okQ;
+      });
+
+      if (!list.length) {
+        container.innerHTML = `<div class="qc-item"><span class="qc-sub">Tidak ada barang/jasa yang cocok.</span></div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item) => `
+        <div class="qc-item">
+          <div class="qc-info">
+            <div class="qc-title">
+              <span class="tag-jenis ${item.jenis === "Jasa" ? "tag-jasa" : "tag-barang"}" style="margin-right:5px;">${item.jenis}</span>
+              ${escapeHtml(item.nama)}
+            </div>
+            <div class="qc-sub">Satuan: ${escapeHtml(item.satuan)}</div>
+          </div>
+          <div class="qc-actions">
+            <span class="qc-price">${fmtRp(item.harga)}</span>
+            <button type="button" class="btn btn-primary" style="padding:4px 9px; font-size:11px;" onclick="addCatalogItemToNota('${escapeAttr(item.id)}')">+ Pilih</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function startEditDbItem(id) {
@@ -984,6 +984,7 @@
 
       saveCatalog();
       renderDbTable();
+      renderQuickCatalog();
     }
 
     function deleteDbItem(id) {
@@ -991,16 +992,13 @@
       catalog = catalog.filter((i) => i.id !== id);
       saveCatalog();
       renderDbTable();
+      renderQuickCatalog();
       toast("Item dihapus dari database.");
     }
 
     function useDbItemInNota(id) {
-      const item = catalog.find((i) => i.id === id);
-      if (!item) return;
-      addRow(item.jenis, item.nama, 1, item.satuan, item.harga);
-      saveDraft();
+      addCatalogItemToNota(id);
       document.querySelectorAll(".tab-btn")[0].click();
-      toast(`"${item.nama}" dimasukkan ke nota.`);
     }
 
     function renderDbTable() {
@@ -1085,6 +1083,7 @@
           cancelEditDbItem();
           saveCatalog();
           renderDbTable();
+          renderQuickCatalog();
 
           if (data.draft) {
             applyDraft(data.draft);
@@ -1106,6 +1105,7 @@
       catalog = cloneJson(DEFAULT_CATALOG, []);
       saveCatalog();
       renderDbTable();
+      renderQuickCatalog();
       toast("Katalog bawaan ATK & Maintenance (39 item) dipulihkan.");
     }
 
